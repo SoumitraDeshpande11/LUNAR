@@ -67,6 +67,9 @@ export class BasicWorld {
     private backgroundLoader!: BackgroundLoader;
     private asteroids: AsteroidModel[] = [];
     private asteroidSystem: AsteroidSystem | null = null;
+    
+    // Scenario tick listeners
+    private tickListeners: Array<(deltaTime: number) => void> = [];
 
     // Three.js components
     public renderer!: WorldRenderer;
@@ -562,6 +565,9 @@ export class BasicWorld {
 
             // Passive auto-docking: no UI mode required
             this.performPassiveDocking();
+            
+            // Update scenario tick listeners
+            this.updateTickListeners(deltaTime);
 
             // Update camera to follow active spacecraft when in 'follow' mode
             const ui = (store.getState().ui ?? { cameraMode: 'follow' }) as any;
@@ -654,6 +660,28 @@ export class BasicWorld {
 
     public getGridVisible(): boolean {
         return !!this.grid?.mesh.visible;
+    }
+
+    // Tick listener management for scenarios
+    public addTickListener(listener: (deltaTime: number) => void): void {
+        this.tickListeners.push(listener);
+    }
+    
+    public removeTickListener(listener: (deltaTime: number) => void): void {
+        const index = this.tickListeners.indexOf(listener);
+        if (index >= 0) {
+            this.tickListeners.splice(index, 1);
+        }
+    }
+    
+    private updateTickListeners(deltaTime: number): void {
+        for (const listener of this.tickListeners) {
+            try {
+                listener(deltaTime);
+            } catch (error) {
+                this.log.error('Tick listener error:', error);
+            }
+        }
     }
 
     // Evaluate all spacecraft pairs and dock automatically when thresholds are met

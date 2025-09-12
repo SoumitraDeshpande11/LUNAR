@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  spacecraft-autopilot:
+    build: .
+    ports:
+      - "3000:3000"  # Frontend
+      - "8765:8765"  # AI WebSocket server
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    volumes:
+      # Optional: Mount logs directory
+      - ./logs:/app/logs
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.spacecraft.rule=Host(`spacecraft.localhost`)"
+      - "traefik.http.services.spacecraft.loadbalancer.server.port=3000"
+
+  # Optional: Add nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - spacecraft-autopilot
+    restart: unless-stopped
+
+networks:
+  default:
+    name: spacecraft-network

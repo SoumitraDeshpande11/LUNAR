@@ -18,6 +18,7 @@ export const WINDOWS: Windows = {
   dockingCameras: { label: 'Dock Cameras & Lights' },
   settings: { label: 'Display Settings' },
   spadexScenario: { label: 'SPADEx Scenario' },
+  training: { label: 'AI Training Center' },
 };
 
 export const INITIAL_WINDOW_STATE: { [key: string]: boolean } = Object.keys(WINDOWS).reduce((acc, key) => {

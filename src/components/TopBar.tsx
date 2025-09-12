@@ -11,7 +11,8 @@ import {
   List,
   Camera,
   SlidersHorizontal,
-  Satellite
+  Satellite,
+  Brain
 } from 'lucide-react';
 import { WINDOWS } from '../constants';
 import { setCameraMode, useUi } from '../state/store';
@@ -33,7 +34,8 @@ const WINDOW_ICONS = {
   spacecraftList: List,
   dockingCameras: Camera,
   settings: SlidersHorizontal,
-  spadexScenario: Satellite
+  spadexScenario: Satellite,
+  training: Brain
 };
 
 export const TopBar: React.FC<TopBarProps> = ({ visibleWindows, onToggleWindow, onCreateNewSpacecraft }) => {

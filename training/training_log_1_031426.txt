@@ -1,0 +1,18 @@
+HELICOPTER FOCUSED AI TRAINING - 1 HOUR
+======================================================================
+FIRE Device: cuda
+Traceback (most recent call last):
+  File "C:\Users\Asus\Desktop\rajkaspaceproject\spacecraft-autopilot-main(new) copy\training\train_better_ai_1hour.py", line 324, in <module>
+    main()
+  File "C:\Users\Asus\Desktop\rajkaspaceproject\spacecraft-autopilot-main(new) copy\training\train_better_ai_1hour.py", line 301, in main
+    trainer = FocusedTrainer()
+              ^^^^^^^^^^^^^^^^
+  File "C:\Users\Asus\Desktop\rajkaspaceproject\spacecraft-autopilot-main(new) copy\training\train_better_ai_1hour.py", line 33, in __init__
+    self.easy_env = ImprovedRescueDockingTraining({
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Asus\Desktop\rajkaspaceproject\spacecraft-autopilot-main(new) copy\training\improved_rescue_training.py", line 30, in __init__
+    print("\U0001f681 Improved Rescue Docking Training Environment")
+  File "C:\Users\Asus\AppData\Local\Programs\Python\Python312\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\U0001f681' in position 0: character maps to <undefined>

@@ -20,13 +20,14 @@ import { DockingWindow } from './windows/DockingWindow';
 import { DockingCamerasWindow } from './windows/DockingCamerasWindow';
 import { DockingCameraView, PortId as DockingPortId } from './windows/DockingCameraView';
 import { SPADExScenarioWindow } from './windows/SPADExScenarioWindow';
+import { TrainingWindow } from './windows/TrainingWindow';
 import { Spacecraft } from '../core/spacecraft';
 import { useSettings } from '../state/store';
 // FOV inputs now live inside DockingCameraView
 import { useElementSize } from '../hooks/useElementSize';
 import { SpacecraftController } from '../controllers/spacecraftController';
 
-type WindowKey = 'telemetry' | 'horizon' | 'dimensions' | 'rcs' | 'arrows' | 'pid' | 'autopilot' | 'spacecraftList' | 'docking' | 'dockingCameras' | 'settings' | 'spadexScenario';
+type WindowKey = 'telemetry' | 'horizon' | 'dimensions' | 'rcs' | 'arrows' | 'pid' | 'autopilot' | 'spacecraftList' | 'docking' | 'dockingCameras' | 'settings' | 'spadexScenario' | 'training';
 
 interface WindowStates extends Record<string, boolean> {
     telemetry: boolean;
@@ -41,6 +42,7 @@ interface WindowStates extends Record<string, boolean> {
     dockingCameras: boolean;
     settings: boolean;
     spadexScenario: boolean;
+    training: boolean;
 }
 
 interface WindowPositions {
@@ -106,6 +108,7 @@ const calculateInitialPositions = (viewportWidth: number): WindowPositions => {
         dockingCameras: { x: leftX + 270, y: currentLeftY + horizonHeight + padding * 2 },
         settings: { x: rightX, y: currentRightY + titleBarHeight * 5 + padding * 2 },
         spadexScenario: { x: leftX + 540, y: currentLeftY + horizonHeight + padding * 2 },
+        training: { x: leftX + 810, y: currentLeftY + horizonHeight + padding * 2 },
     };
 };
 
@@ -134,6 +137,7 @@ export const Cockpit: React.FC<CockpitProps> = ({
         dockingCameras: false,
         settings: false,
         spadexScenario: false,
+        training: false,
     });
     const [windowPositions, setWindowPositions] = useState<WindowPositions>(calculateInitialPositions(typeof window !== 'undefined' ? window.innerWidth : 1024));
     const [telemetryValues, setTelemetryValues] = useState<TelemetryValues>({
@@ -162,6 +166,7 @@ export const Cockpit: React.FC<CockpitProps> = ({
         dockingCameras: initialZ + 10,
         settings:       initialZ + 11,
         spadexScenario: initialZ + 12,
+        training:       initialZ + 13,
     });
 
     const bringWindowToFront = (key: WindowKey) => {
@@ -912,6 +917,24 @@ export const Cockpit: React.FC<CockpitProps> = ({
                             <SPADExScenarioWindow 
                                 world={world!} 
                                 onClose={() => toggleWindow('spadexScenario')} 
+                            />
+                        </DraggableWindow>
+                    )}
+                    
+                    {visibleWindows.training && (
+                        <DraggableWindow
+                            title="AI Training Center"
+                            defaultPosition={windowPositions.training}
+                            onPositionChange={(pos) => updateWindowPosition('training', pos)}
+                            onClose={() => toggleWindow('training')}
+                            initiallyCollapsed={false}
+                            isVisible={visibleWindows.training}
+                            zIndex={windowZ.training}
+                            onFocus={() => bringWindowToFront('training')}
+                        >
+                            <TrainingWindow 
+                                world={world!} 
+                                onClose={() => toggleWindow('training')} 
                             />
                         </DraggableWindow>
                     )}

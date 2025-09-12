@@ -1,0 +1,28 @@
+{
+  "ai_integration": {
+    "type": "pytorch_model",
+    "model_parameters": 169731,
+    "success_criteria": {
+      "distance_threshold": 1.0,
+      "velocity_threshold": 0.1,
+      "stability_steps": 15
+    },
+    "usage_instructions": {
+      "1": "Import this AI handler into your simulation",
+      "2": "Replace TODO button with ai_handler.start_ai_mission()",
+      "3": "Call ai_handler.get_next_ai_action() each frame",
+      "4": "AI will return thrust commands and success status"
+    },
+    "api_example": {
+      "start_mission": "ai_handler.start_ai_mission(spacecraft_state)",
+      "get_action": "ai_handler.get_next_ai_action(current_state)",
+      "state_format": {
+        "position": "[x, y, z] relative to target",
+        "velocity": "[vx, vy, vz]",
+        "distance": "float distance to target",
+        "fuel": "float 0-1",
+        "time_progress": "float 0-1"
+      }
+    }
+  }
+}

@@ -35,6 +35,9 @@ export class SpacecraftController {
     private manualForcesBuffer: number[] = new Array(24).fill(0);
     private combinedForcesBuffer: number[] = new Array(24).fill(0);
     private manualAllocator!: ManualAllocator;
+    // External control (e.g., AI) state
+    private externalThrusterForces: number[] = new Array(24).fill(0);
+    private externalControlActive: boolean = false;
     // no waypoint planner
 
     constructor(spacecraft: Spacecraft, currentTarget: { uuid: string } | null, helpers: SceneHelpers) {
@@ -233,20 +236,23 @@ export class SpacecraftController {
             ? this.autopilot.calculateAutopilotForces(dt)
             : (this.combinedForcesBuffer.fill(0), this.combinedForcesBuffer); // reuse buffer if disabled
 
-        // 3) Combine
+        // 3) External control forces (e.g., AI)
+        const externalForces = this.externalControlActive ? this.externalThrusterForces : null;
+
+        // 4) Combine all force sources
         // Combine into reusable buffer
         for (let i = 0; i < 24; i++) {
-            this.combinedForcesBuffer[i] = (manualForces[i] || 0) + (autopilotForces[i] || 0);
+            this.combinedForcesBuffer[i] = (manualForces[i] || 0) + (autopilotForces[i] || 0) + (externalForces?.[i] || 0);
         }
         const combined = this.combinedForcesBuffer;
 
-        // 4) Apply
+        // 5) Apply
         const coneVisibility = this.applyForcesToThrusters(combined, dt);
 
-        // 5) Update RCS particle system
+        // 6) Update RCS particle system
         this.spacecraft.rcsVisuals.update(dt);
 
-        // 6) Debug helpers
+        // 7) Debug helpers
         this.updateHelpers(combined);
 
         return coneVisibility;
@@ -498,6 +504,45 @@ export class SpacecraftController {
     }
 
     // no waypoint utilities
+
+    /**
+     * Apply external control vector (e.g., from AI) through proper thruster allocation
+     * @param linearForce Desired force in spacecraft local coordinates [x, y, z]
+     * @param angularTorque Optional angular torque [x, y, z] (default: zero)
+     */
+    public applyExternalControlVector(linearForce: THREE.Vector3, angularTorque?: THREE.Vector3): void {
+        if (!this.manualAllocator) return;
+
+        // Convert to allocator coordinate system and scale appropriately
+        const scaledLinear = linearForce.clone().multiplyScalar(this.thrust * 12);
+        const scaledAngular = angularTorque ? 
+            angularTorque.clone().multiplyScalar(Math.max(1e-6, this.autopilot.getConfig().limits.maxAngularMomentum * 0.5)) : 
+            new THREE.Vector3(0, 0, 0);
+
+        // Use manual allocator to distribute forces properly
+        const externalForces = new Array(24).fill(0);
+        this.manualAllocator.allocateTranslation(scaledLinear, externalForces);
+        
+        const angularTemp = new Array(24).fill(0);
+        this.manualAllocator.allocateRotation(scaledAngular, angularTemp);
+        
+        // Combine and store for next physics update
+        for (let i = 0; i < 24; i++) {
+            this.externalThrusterForces[i] = (externalForces[i] || 0) + (angularTemp[i] || 0);
+        }
+        
+        this.externalControlActive = true;
+    }
+
+    /**
+     * Clear any external control commands
+     */
+    public clearExternalControl(): void {
+        this.externalControlActive = false;
+        for (let i = 0; i < 24; i++) {
+            this.externalThrusterForces[i] = 0;
+        }
+    }
 
     /**
      * Immediately clear any latched thruster outputs and hide RCS visuals.

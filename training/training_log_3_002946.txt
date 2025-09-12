@@ -1,0 +1,4 @@
+C:\Users\Asus\Desktop\rajkaspaceproject\spacecraft-autopilot-main(new) copy\training\train_rescue_docking_2hours.py:181: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\builder\windows\pytorch\torch\csrc\utils\tensor_new.cpp:281.)
+  obs_batch = torch.FloatTensor([exp['obs'] for exp in batch]).to(self.device)
+C:\Users\Asus\Desktop\rajkaspaceproject\spacecraft-autopilot-main(new) copy\training\train_rescue_docking_2hours.py:185: DeprecationWarning: In future, it will be an error for 'np.bool' scalars to be interpreted as an index
+  done_batch = torch.BoolTensor([exp['done'] for exp in batch]).to(self.device)

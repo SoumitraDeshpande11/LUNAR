@@ -1,0 +1,7 @@
+{
+  "training_duration_hours": 2,
+  "total_episodes": 24955,
+  "final_performance": {
+    "easy": {
+      "success_rate": 0.0,
+      "avg_reward": 
